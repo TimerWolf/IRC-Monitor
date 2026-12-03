@@ -1,0 +1,3 @@
+# Only the dashboard entry point is served from this directory.
+Require all granted
+Options -Indexes
