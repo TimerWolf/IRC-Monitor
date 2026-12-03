@@ -785,19 +785,19 @@ try {
 <style nonce="<?= e($nonce) ?>">
 :root {
     color-scheme: dark;
-    --background: #0f172a; --surface: #1e293b; --surface-hover: #263449;
-    --input: #0f172a; --border: #334155; --text: #f1f5f9; --muted: #9aacc3;
-    --accent: #818cf8; --button: #4f46e5; --button-hover: #4338ca;
-    --success: #34d399; --success-bg: #0b2e25; --danger: #fb7185; --danger-bg: #3a1620; --warn: #fbbf24; --warn-bg: #3a2c0b; --warning-bg: #3c2b21; --warning-border: #8c5631;
-    --shadow: 0 12px 30px rgb(2 6 23 / 16%);
+    --background: #090f1c; --surface: #111c2c; --surface-hover: #18283a;
+    --input: #0c1625; --border: #25364a; --text: #edf5f9; --muted: #a0b3c5;
+    --accent: #61dfcf; --button: #087c78; --button-hover: #09928a;
+    --success: #65e4b7; --success-bg: #10362e; --danger: #ff91a1; --danger-bg: #3b202c; --warn: #f8cb70; --warn-bg: #3c301c; --warning-bg: #3c2b21; --warning-border: #8c5631;
+    --shadow: 0 16px 40px rgb(0 0 0 / 18%);
 }
 html[data-theme="light"] {
     color-scheme: light;
-    --background: #f1f5f9; --surface: #fff; --surface-hover: #f8fafc;
-    --input: #fff; --border: #d3dce8; --text: #17243b; --muted: #586b83;
-    --accent: #4f46e5; --button: #4f46e5; --button-hover: #4338ca;
-    --success: #047857; --success-bg: #ecfdf5; --danger: #be123c; --danger-bg: #fff1f2; --warn: #b45309; --warn-bg: #fffbeb; --warning-bg: #fff7ed; --warning-border: #fdba74;
-    --shadow: 0 12px 30px rgb(15 23 42 / 5%);
+    --background: #f1f5f7; --surface: #fff; --surface-hover: #f4f8f8;
+    --input: #f6f9fa; --border: #d8e3e7; --text: #172d3a; --muted: #526977;
+    --accent: #087b75; --button: #087c78; --button-hover: #066660;
+    --success: #087650; --success-bg: #e6f7ef; --danger: #b52e49; --danger-bg: #fff0f2; --warn: #91600b; --warn-bg: #fff6df; --warning-bg: #fff7ed; --warning-border: #fdba74;
+    --shadow: 0 16px 40px rgb(30 55 65 / 6%);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
@@ -972,11 +972,78 @@ th[aria-sort] .sort-icon { opacity: 1; color: var(--accent); }
 .toast.bad { border-color: var(--danger); }
 .panel h2 { margin-bottom: 4px; }
 #add-panel, #import-panel { margin-bottom: 14px; }
+body {
+    background: radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 38rem), var(--background);
+    letter-spacing: .005em;
+}
+.shell { max-width: 1680px; padding: 32px 40px 64px; }
+.topbar { padding-bottom: 26px; }
+.brand-icon {
+    width: 52px; height: 52px; border-radius: 16px;
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.brand h1 { font-size: 1.4rem; letter-spacing: -.04em; }
+.brand .subtitle { margin-top: 3px; font-size: .83rem; }
+.top-actions { gap: 8px; }
+button, .button { border-radius: 9px; transition: background-color .15s, border-color .15s, box-shadow .15s; }
+button:hover, .button:hover { box-shadow: 0 4px 14px rgb(0 0 0 / 12%); }
+.secondary { background: color-mix(in srgb, var(--surface) 80%, transparent); }
+input:not([type="checkbox"]), select { min-height: 42px; }
+input::placeholder { color: var(--muted); opacity: .8; }
+.tabs { gap: 4px; margin-top: 20px; padding-bottom: 12px; }
+.tabs a { padding: 10px 15px; border: 0; border-radius: 9px; font-size: .9rem; }
+.tabs a:hover { color: var(--text); background: var(--surface-hover); }
+.tabs a[aria-current="page"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.section-heading { margin: 36px 0 16px; }
+.section-heading h2 { font-size: 1.2rem; }
+.section-heading p { font-size: .9rem; }
+.panel, .table-wrap { border-radius: 16px; }
+.stat-grid { gap: 14px; margin-top: 26px; }
+.stat {
+    position: relative; min-height: 108px; padding: 20px;
+    background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 4%, var(--surface)), var(--surface) 75%);
+}
+.stat > span.stat-text { display: grid; gap: 7px; min-width: 0; }
+.stat-text .muted { font-size: .78rem; font-weight: 650; letter-spacing: .03em; }
+.stat-text strong { font-size: 1.8rem; letter-spacing: -.04em; }
+.stat-icon { width: 48px; height: 48px; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.toolbar { gap: 10px; margin: 0 0 16px; }
+.search { max-width: 430px; }
+.search input { padding-left: 40px !important; }
+.toolbar .top-actions { width: auto; }
+.table-wrap { position: relative; }
+th, td { padding: 15px 16px; }
+th { font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+td { font-size: .85rem; }
+.group-row td { border-bottom-color: color-mix(in srgb, var(--accent) 18%, var(--border)); }
+.pill { padding: 4px 10px; font-size: .76rem; letter-spacing: .01em; }
+.badge, .check-chip { font-size: .73rem; }
+.settings-card { padding: 26px; }
+.settings-card h2 .icon, .section-heading h2 .icon { color: var(--accent); }
+.login-panel { max-width: 440px; margin: 80px auto; padding: 36px; }
+.login-panel h2 { font-size: 1.5rem; }
+.login-form button { min-height: 46px; }
+.table-hint { display: none; margin: 0 0 8px; }
+@media (max-width: 900px) {
+    .toolbar .top-actions { margin-left: 0; }
+    .table-hint { display: block; }
+}
 @media (max-width: 700px) {
-    .shell { padding: 20px 16px; }
+    .shell { padding: 20px 16px 48px; }
     .topbar, .section-heading { align-items: flex-start; flex-direction: column; }
     .top-actions { width: 100%; }
     .network-card { padding: 16px; }
+    .brand h1 { font-size: 1.3rem; }
+    .tabs { overflow-x: auto; }
+    .tabs a { white-space: nowrap; }
+    .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .stat { min-height: 96px; padding: 14px; gap: 10px; }
+    .stat-icon { width: 40px; height: 40px; }
+    .stat-text strong { font-size: 1.5rem; }
+    .toolbar .search { flex-basis: 100%; max-width: none; }
+    .toolbar .top-actions { width: 100%; }
+    .login-panel { margin: 44px auto; padding: 24px; }
 }
 </style>
 </head>
@@ -1241,8 +1308,11 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
     <div class="panel stat"><span class="stat-icon"><?= icon('activity') ?></span><span class="stat-text"><span class="muted">Events, 24 h</span><strong><?= $dayEvents ?></strong></span></div>
 </div>
 
+<div class="section-heading">
+    <div><h2>Network overview</h2><p class="muted">Monitor connections and manage your checks.</p></div>
+</div>
 <div class="toolbar">
-    <label class="search"><?= icon('search') ?><input type="search" id="network-search" placeholder="Search networks, hosts or channels" autocomplete="off"></label>
+    <label class="search"><?= icon('search') ?><input type="search" id="network-search" aria-label="Search networks, hosts or channels" placeholder="Search networks, hosts or channels" autocomplete="off"></label>
     <select id="status-filter" class="filter-select" aria-label="Filter by status">
         <option value="all">All statuses</option>
         <option value="up">Up</option>
@@ -1265,6 +1335,7 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
     <h2><?= icon('plus') ?> Add network</h2>
     <?php monitorForm('', [], $_SESSION['csrf']); ?>
 </section>
+<p class="table-hint muted small">Scroll horizontally to see all columns.</p>
 <div class="table-wrap">
 <table class="wide sortable" id="networks">
     <thead><tr><th class="num">#</th><th>Status</th><th>IRC Network</th><th>Channel</th><th>Network</th><th>Type</th><th>Nick</th><th>Address</th><th>Message</th><th>Checks</th><th class="num">Channels</th><th class="num">Users</th><th>Last check</th><th>Time</th><th class="actions-col nosort">Actions</th></tr></thead>

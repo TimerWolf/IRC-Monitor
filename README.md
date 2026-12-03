@@ -30,7 +30,10 @@ A web dashboard displays the results.
 - Public status links use a random identifier rather than network, check, or channel
   names in the URL. Anyone with a link can view its status; treat the link as
   shareable access to that status, not as authentication. Detailed results require
-  a dashboard login. Old links containing `check`, `channel`, or `group` parameters
+  a dashboard login. The network overview summarises connection and login
+  results across the checks; individual checks show their channel results and
+  non-secret settings. The cooldown shows when a new check can be run.
+  Old links containing `check`, `channel`, or `group` parameters
   no longer work; copy the new links from the dashboard. Link identifiers are
   stored in SQLite and its backup.
 - The dashboard's **Settings** tab contains storage tests, import, and export.
