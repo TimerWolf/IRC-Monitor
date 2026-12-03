@@ -153,9 +153,9 @@ function icon(string $name, string $class = ''): string
  * @param list<array<string,mixed>> $steps
  * @return list<array{label:string,status:string,title:string}>
  */
-function checkGroups(array $steps): array
+function checkGroups(array $steps, string $kind): array
 {
-    $groups = ['Connection' => ['connect', 'register'], 'Channel' => ['channel'], 'User' => ['user']];
+    $groups = ['Connection' => ['connect', 'register'], 'Channel' => ['channel'], $kind === 'bot' ? 'Bot' : 'User' => ['user']];
     $result = [];
     foreach ($groups as $label => $keys) {
         $own = array_values(array_filter($steps, static fn (array $step): bool => in_array($step['key'] ?? '', $keys, true)));
@@ -1447,7 +1447,7 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
     </tr>
     <tr class="edit-row" id="gedit-<?= e(md5($subId)) ?>" hidden><td colspan="15"><?= groupEditForm((string) $_SESSION['csrf'], $networkLabel, $subLabelName) ?></td></tr>
     <?php endif; ?>
-    <tr class="network-row sub-row<?= $channelsOf($name) !== [] ? ' has-channels' : '' ?>" data-name="<?= e($name) ?>" data-state="<?= e($view_['key']) ?>" data-search="<?= e($searchText) ?>"
+    <tr class="network-row sub-row<?= $channelsOf($name) !== [] ? ' has-channels' : '' ?>" data-name="<?= e($name) ?>" data-kind="<?= ($cfg['kind'] ?? 'user') === 'bot' ? 'bot' : 'user' ?>" data-state="<?= e($view_['key']) ?>" data-search="<?= e($searchText) ?>"
         data-started="<?= e((string) ($view_['started_at'] ?? '')) ?>" data-eta="<?= (int) $view_['eta_ms'] ?>"
         data-duration="<?= e((string) ($view_['duration_ms'] ?? '')) ?>" data-updated="<?= e((string) ($view_['updated_at'] ?? '')) ?>">
         <td class="num mono muted" data-sort="<?= $rowNo ?>"></td>
@@ -1468,7 +1468,7 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
         </td>
         <td class="message-col" data-message title="<?= e($view_['detail']) ?>" data-sort="<?= e($view_['detail']) ?>"><?= e($view_['detail']) ?></td>
         <td class="checks-col" data-checks data-sort="<?= (int) $view_['passed'] ?>">
-            <?php foreach (checkGroups($view_['steps']) as $group): ?>
+            <?php foreach (checkGroups($view_['steps'], $kind) as $group): ?>
             <span class="check-chip check-<?= e($group['status']) ?>" title="<?= e($group['title']) ?>"><?= icon($group['status'] === 'ok' ? 'check' : ($group['status'] === 'fail' ? 'alert' : 'clock')) ?><?= e($group['label']) ?></span>
             <?php endforeach; ?>
         </td>
@@ -1514,7 +1514,12 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
         foreach ($own as $st) {
             if (($st['status'] ?? '') !== 'ok') { $subDetail = (string) $st['detail']; break; }
         }
-        $subDetail = $subDetail !== '' ? $subDetail : ($own === [] ? 'No result yet' : 'In the channel, user present');
+        if ($kind === 'bot' && str_starts_with($subDetail, 'User not found in the channel')) {
+            $subDetail = 'Bot' . substr($subDetail, strlen('User'));
+        }
+        $subDetail = $subDetail !== '' ? $subDetail : ($own === [] ? 'No result yet'
+            : (in_array('user', array_column($own, 'key'), true)
+                ? 'In the channel, ' . ($kind === 'bot' ? 'bot' : 'user') . ' present' : 'In the channel'));
     ?>
     <tr class="sub-row channel-sub" data-state="<?= e($subKey) ?>" data-parent="<?= e($name) ?>">
         <td></td>
@@ -1527,7 +1532,7 @@ $latestEventId = (int) ($events[0]['id'] ?? 0);
         <td><span class="mono muted"><?= e(($cfg['host'] ?? '') . ':' . ($cfg['port'] ?? '')) ?></span></td>
         <td class="message-col" title="<?= e($subDetail) ?>"><?= e($subDetail) ?></td>
         <td class="checks-col">
-            <?php foreach (checkGroups($own) as $group): if ($group['label'] === 'Connection') { continue; } ?>
+            <?php foreach (checkGroups($own, $kind) as $group): if ($group['label'] === 'Connection') { continue; } ?>
             <span class="check-chip check-<?= e($group['status']) ?>" title="<?= e($group['title']) ?>"><?= icon($group['status'] === 'ok' ? 'check' : ($group['status'] === 'fail' ? 'alert' : 'clock')) ?><?= e($group['label']) ?></span>
             <?php endforeach; ?>
         </td>
@@ -1827,7 +1832,7 @@ const renderChecks = (row, s) => {
         const chip = document.createElement('span');
         chip.className = `check-chip check-${status}`;
         chip.title = own.map((step) => `${step.label} - ${step.detail}`).join('\n');
-        chip.append(makeIcon(stateIcon[status]), label);
+        chip.append(makeIcon(stateIcon[status]), label === 'User' && row.dataset.kind === 'bot' ? 'Bot' : label);
         return chip;
     }));
     const log = document.querySelector(`tr.log-row[data-for="${CSS.escape(row.dataset.name)}"] [data-log]`);

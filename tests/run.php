@@ -392,6 +392,32 @@ try {
     check('dashboard exposes theme control and defaults to dark', $exit === 0
         && str_contains($output, '<html lang="en" data-theme="dark">')
         && str_contains($output, 'id="theme-toggle"'));
+    $botSettings = $savedMonitor['configuration'];
+    $botSettings['kind'] = 'bot';
+    $testStore->saveMonitor('bot-test', $botSettings, 'cli', false);
+    foreach (['test', 'bot-test'] as $testName) {
+        $testStore->saveStatus($testName, [
+            'connected' => true,
+            'checks' => [
+                ['key' => 'channel', 'label' => 'In channel #one', 'status' => 'ok', 'detail' => 'Joined', 'channel' => '#one'],
+                ['key' => 'user', 'label' => 'User Nick in #one', 'status' => 'ok', 'detail' => 'User is in the channel', 'channel' => '#one'],
+            ],
+        ]);
+    }
+    [$tableOutput, $tableErrors, $tableExit] = dashboardPage($configFile, $sessionDir);
+    preg_match_all('~<tr class="sub-row channel-sub"[^>]*data-parent="(test|bot-test)"[^>]*>(.*?)</tr>~s', $tableOutput, $channelRows, PREG_SET_ORDER);
+    $rendered = [];
+    foreach ($channelRows as $channelRow) {
+        if (str_contains($channelRow[2], '<strong>#one</strong>')) {
+            $rendered[$channelRow[1]] = $channelRow[2];
+        }
+    }
+    check('channel rows label watched bots and users separately', $tableExit === 0
+        && str_contains($rendered['bot-test'] ?? '', 'In the channel, bot present')
+        && str_contains($rendered['bot-test'] ?? '', '</svg>Bot</span>')
+        && str_contains($rendered['test'] ?? '', 'In the channel, user present')
+        && str_contains($rendered['test'] ?? '', '</svg>User</span>')
+        && !str_contains($tableErrors, 'Warning'));
     check('dashboard links to settings without showing storage controls in the table view', $exit === 0
         && str_contains($output, 'href="?view=settings"')
         && !str_contains($output, 'id="storage-test-form"'));
